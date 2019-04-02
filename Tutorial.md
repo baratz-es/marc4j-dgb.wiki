@@ -6,7 +6,8 @@ MARC4J is an easy to use library for working with MARC records in Java. The libr
 
 # Installing MARC4J
 
-Use maven dependency : 
+Use maven dependency :
+
         <dependency>
             <groupId>org.marc4j</groupId>
             <artifactId>marc4j</artifactId>
