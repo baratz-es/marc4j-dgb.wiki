@@ -28,7 +28,7 @@ Using MARC4J it is easy to write any kind of Java application or servlet that in
 
 # Documentation
 
-* A basic tutorial
+* [A basic tutorial](https://github.com/Digibis/marc4j-dgb/wiki/Tutorial)
 
 # About MARC
 
