@@ -23,6 +23,7 @@ Using MARC4J one can write Java applications that involve MARC records simply by
 
 The MarcHandler interface provides methods that receive MARC parser events (such as the start and the end of a record) from the MARC parser. The interface defines the following methods:
 
+```java
     public void startCollection();
 
     public void startRecord(Leader leader);
@@ -38,92 +39,95 @@ The MarcHandler interface provides methods that receive MARC parser events (such
     public void endRecord();
 
     public void endCollection();
+```
 
 The following code sample shows a basic MarcHandler that writes MARC records in tagged display format. This example implements all methods in the MarcHandler interface.
 
-import java.io.*;
-import org.marc4j.*;
-import org.marc4j.marc.Leader;
-import org.marc4j.helpers.ErrorHandlerImpl;
+```java
+  import java.io.*;
+  import org.marc4j.*;
+  import org.marc4j.marc.Leader;
+  import org.marc4j.helpers.ErrorHandlerImpl;
 
-public class TaggedWriter implements MarcHandler {
+  public class TaggedWriter implements MarcHandler {
 
     /** The Writer object */
     private Writer out;
 
     /** Set the writer object */
     public void setWriter(Writer out) {
-	this.out = out;
+      this.out = out;
     }
 
     public void startCollection() {
-	if (out == null)
-	    System.exit(0);
+      if (out == null)
+        System.exit(0);
     }
 
     public void startRecord(Leader leader) {
-	rawWrite("Leader ");
-	rawWrite(leader.marshal());
-	rawWrite('\n');
+      rawWrite("Leader ");
+      rawWrite(leader.marshal());
+      rawWrite('\n');
     }
 
     public void controlField(String tag, char[] data) {
-	rawWrite(tag);
-	rawWrite(' ');
-	rawWrite(new String(data));
-	rawWrite('\n');
+      rawWrite(tag);
+      rawWrite(' ');
+      rawWrite(new String(data));
+      rawWrite('\n');
     }
 
     public void startDataField(String tag, char ind1, char ind2) {
-	rawWrite(tag);
-	rawWrite(' ');
-	rawWrite(ind1);
-	rawWrite(ind2);
+      rawWrite(tag);
+      rawWrite(' ');
+      rawWrite(ind1);
+      rawWrite(ind2);
     }
 
     public void subfield(char code, char[] data) {
-	rawWrite('$');
-	rawWrite(code);
-	rawWrite(new String(data));
+      rawWrite('$');
+      rawWrite(code);
+      rawWrite(new String(data));
     }
 
     public void endDataField(String tag) {
-	rawWrite('\n');
+      rawWrite('\n');
     }
 
     public void endRecord() {
-	rawWrite('\n');
+      rawWrite('\n');
     }
 
     public void endCollection() {
-	try {
-	    out.flush();
-	    out.close();
-	} catch (IOException e) {
-	    e.printStackTrace();
-	}
+      try {
+        out.flush();
+        out.close();
+      } catch (IOException e) {
+        e.printStackTrace();
+      }
     }
 
     private void rawWrite(char c) {
-	try {
-	    out.write(c);
-	} catch (IOException e) {
-	    e.printStackTrace();
-	} 
+      try {
+        out.write(c);
+      } catch (IOException e) {
+        e.printStackTrace();
+      } 
     }
 
     private void rawWrite(String s) {
-	try {
-	    out.write(s);
-	} catch (IOException e) {
-	    e.printStackTrace();
-	} 
+      try {
+        out.write(s);
+      } catch (IOException e) {
+        e.printStackTrace();
+      } 
     }
-
-}
+  }
+```
 
 Add the following driver class to complete the program. This driver demonstrates how to register the MarcHandler implementation and send the input file to the parser:
 
+```java
 class Driver {
     public static void main(String args[]) {
 	try {
@@ -139,45 +143,51 @@ class Driver {
 	}
     }  
 }
-
+```
 To be able to report parser errors we have to register an ErrorHandler implementation. The error handler is optional, but it is highly recommended to use this feature. To add the implementation provided by MARC4J do the following:
 
+```java
 reader.setErrorHandler(new ErrorHandlerImpl());
-
+```
 Of course it is also possible to create a different error handler by implementing the ErroHandler interface:
 
+```java
     public abstract void warning(MarcReaderException exception);
 
     public abstract void error(MarcReaderException exception);
 
     public abstract void fatalError(MarcReaderException exception);
-
+```
 Basically this is what MARC4J is about. The MarcReader takes care of reading MARC records and writing a program is simply a matter of implementing the two interfaces.
 # Converting between MARC and MARCXML
 
 Besides working with MARC records in tape format, MARC4J also provides SAX2 producers and consumers for working with MARCXML documents. MARCXML is a simple format to represent a MARC record in XML. It is part of a larger framework developed by the Library of Congress. Click here to see what a MARCXML document looks like.
+
 ## Command-line utilities
 
 MARC4J provides a command-line utility to convert records in MARC tape format to MARCXML and back. To convert MARC to MARCXML use the following command from the command-line:
 
+```
 java org.marc4j.util.MarcXmlWriter <input-file>
-
+```
 Run the program with the following command for help:
 
+```
 java org.marc4j.util.MarcXmlWriter -usage
-
+```
 It is also possible to postprocess the MARCXML result using XSLT. The following command converts the MARC input file to MODS, a MARC based metadata format:
-
+```
 java org.marc4j.util.MarcXmlWriter -xsl MARC21slim2MODS.xsl <input-file>
-
+```
 To convert MARCXML back to MARC tape format use the following command from the command-line:
-
+```
 java org.marc4j.util.XmlMarcWriter <input-file>
-
+```
 Run the program with the following command for help:
 
+```
 java org.marc4j.util.XmlMarcWriter -usage
-
+```
 It is also possible to use XSLT to preprocess a document, for example to transform OAI MARC XML to MARCXML, before the input is converted to MARC tape format.
 ## The Converter class
 
@@ -185,6 +195,7 @@ The conversion between MARC and MARCXML is provided through the Converter class.
 
 The following code sample performs the same task as the first example, now using the Converter class:
 
+```java
 class Driver {
     public static void main(String args[]) {
         if(args.length < 1) {
@@ -206,11 +217,13 @@ class Driver {
 	}
     }  
 }
+```
 
 ## Converting MARC to MARCXML
 
 To convert MARC to MARCXML use MarcXmlReader. This class is a subclass of org.sax.xml.helpers.XmlFilterImpl and produces SAX2 events that can be delivered to an XSLT processor or to another program that consumes SAX2 events. To output XML you can use a null-transform, or use an XMLWriter program. The following code sample shows the basic use of the org.marc4j.marcxml.MarcXmlReader:
 
+```java
 class Driver {
     public static void main(String args[]) {
 	if(args.length < 1) {
@@ -231,12 +244,14 @@ class Driver {
 	}
     }
 }
+```
 
 This sample perfoms a null transform, which means that it will output well-formed XML.
 ## Postprocessing MARCXML using XSLT
 
 Provide an XSLT stylesheet to postprocess the SAX2 events with XSLT:
 
+```java
 class Driver {
     public static void main(String args[]) {
 	if(args.length < 1) {
@@ -263,11 +278,13 @@ class Driver {
 	}
     }
 }
+```
 
 ## Converting MARCXML to MARC
 
 To convert MARCXML back to MARC tape format the MarcWriter can be used to consume the org.marc4j.MarcHandler events produced by the MarcXmlHandler, a SAX2 content handler that can be used with any SAX2 compliant XML parser. MarcXmlHandler reports events to the MarcHandler, just like MarcReader. This means that you can use the same MarcHandler implementations. The following code sample uses a SAXSource and a MarcResult to convert MARCXML records to MARC tape format:
 
+```java
 class Driver {
     public static void main(String args[]) {
 	if(args.length < 1) {
@@ -294,11 +311,13 @@ class Driver {
 	}
     }
 }
+```
 
 ## Preprocessing MARCXML using XSLT
 
 To preprocess the input XML using an XSLT stylesheet that outputs MARCXML, provide a stylesheet:
 
+```java
 class Driver {
     public static void main(String args[]) {
 	if(args.length < 1) {
@@ -331,12 +350,14 @@ class Driver {
 	}
     }
 }
+```
 
 It is also possible to perform XML transformations without converting the result to MARC tape format using the Converter class, since it uses the Transformer class, but of course you can also directly use the Transformer class. It should even be possible to provide a SAXSource and collect the result in a javax.xml.transform.dom.DOMResult.
 ## Validating against a W3C XML Schema
 
 Since MarcXmlHandler is a standard SAX2 content handler, you can use standard SAX2 features like for example XML validation. Validating the MARCXML document against the W3C XML Schema for MARCXML as provided by the Library of Congress can be done as follows:
 
+```java
 public class Driver {
     public static void main(String args[]) throws Exception {
 	if(args.length < 1) {
@@ -369,11 +390,13 @@ public class Driver {
 	}
     }
 }
+```
 
 ## Validating against a RELAX NG schema
 
 The following driver class validates a MARCXML document against a RELAX NG schema using Sun's Multi Schema validator (MSV). The example uses the JAXP implementation provided by the MSV validator. The program outputs MARC ISO-2709 records.
 
+```java
 public class Driver {
     public static void main(String args[]) throws Exception {
 	if(args.length < 1) {
@@ -403,6 +426,7 @@ public class Driver {
 	}
     }
 }
+```
 
 ## Character conversions
 
@@ -410,18 +434,21 @@ MARC4J provides full support for character conversions between MARC-8 (ANSEL) an
 
 The following code sample implements the subfield method in the MarcHandler interface and converts MARC-8 to UCS/Unicode:
 
+```java
     public void subfield(char code, char[] data) {
         rawWrite('$');
 	rawWrite(code);
         char[] ch = AnselToUnicode.convert(data)
 	rawWrite(new String(ch)));
     }
+```
 
 Besides conversions between MARC-8 and UCS/Unicode, MARC4J also provides character conversions between UCS/Unicode and ISO-5426 (Iso5426ToUnicode and UnicodeToIso5426) and ISO-6937 (Iso6937ToUnicode and UnicodeToIso6937).
 ## Using the record object model
 
 The record object model can be used to edit MARC records as objects and to marshal record objects to MARC tape format. The following code sample implements the MarcHandler to build Record objects and marshal the objects to MARC tape format using the marshal() method in the Record class:
 
+```java
     public void startCollection() {
 	if (out == null)
 	    System.exit(0);
@@ -479,5 +506,6 @@ The record object model can be used to edit MARC records as objects and to marsh
 	throws IOException {
 	out.write(s);
     }
+```
 
 If you want to work with Record objects in your program, consider using the RecordBuilder together with a RecordHandler implementation. The RecordBuilder creates MARC record objects and reports them to the RecordHandler interface. By using the record handler it is possible to handle large records sets. If you need access to a collection of record objects you can use the Collection class which serves as a container for a collection of record objects.
